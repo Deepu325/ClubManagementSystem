@@ -11,31 +11,27 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // MOCK LOGIN - Remove when backend is ready
-    const mockUsers = {
-      'faculty@test.com': { role: 'FACULTY', token: 'mock-faculty-token' },
-      'lead@test.com': { role: 'CLUB_LEAD', token: 'mock-lead-token' },
-      'member@test.com': { role: 'INDIVIDUAL', token: 'mock-member-token' }
-    };
-    
-    if (mockUsers[email] && password === 'password') {
-      const data = mockUsers[email];
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('role', data.role);
-      navigate(getRoleRoute(data.role));
-      return;
+
+    // Real API call to backend
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('role', data.role);
+        navigate(getRoleRoute(data.role));
+      } else {
+        const error = await response.json();
+        alert(`Login failed: ${error.message}\n\nTry:\ngs@codeden.com (gs@2026)\nfaculty@codeden.com (faculty@2026)\ncsi@codeden.com (csi@2026)`);
+      }
+    } catch (error) {
+      alert('Unable to connect to server. Please ensure backend is running on port 5000.');
     }
-    
-    // Real API call (uncomment when backend ready)
-    // try {
-    //   const data = await authService.login(email, password);
-    //   navigate(getRoleRoute(data.role));
-    // } catch {
-    //   alert('Login failed');
-    // }
-    
-    alert('Invalid credentials. Try:\nfaculty@test.com\nlead@test.com\nmember@test.com\nPassword: password');
   };
 
   return (
@@ -44,19 +40,19 @@ const Login = () => {
         <h1>CODE DEN</h1>
         <h2>Login</h2>
         <form onSubmit={handleSubmit}>
-          <input type="email" placeholder="Email" value={email} 
+          <input type="email" placeholder="Email" value={email}
             onChange={e => setEmail(e.target.value)} required />
-          <div style={{position: 'relative'}}>
+          <div style={{ position: 'relative' }}>
             <input type={showPassword ? 'text' : 'password'} placeholder="Password" value={password}
               onChange={e => setPassword(e.target.value)} required />
             <button type="button" onClick={() => setShowPassword(!showPassword)}
-              style={{position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '18px'}}>
+              style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '18px' }}>
               {showPassword ? '🙈' : '👁️'}
             </button>
           </div>
           <button type="submit" className="primary-btn">Login</button>
         </form>
-        <p style={{marginTop: '15px', textAlign: 'center'}}>Don't have an account? <Link to="/register" style={{color: '#007bff', textDecoration: 'none'}}>Register</Link></p>
+        <p style={{ marginTop: '15px', textAlign: 'center' }}>Don't have an account? <Link to="/register" style={{ color: '#007bff', textDecoration: 'none' }}>Register</Link></p>
       </div>
     </div>
   );

@@ -1,17 +1,26 @@
 const users = [
-    { id: 1, name: 'Admin User', email: 'admin@example.com', password: 'password', role: 'admin' },
     // General Secretary
-    { id: 2, name: 'General Secretary', email: 'gsec@college.edu', password: 'password', role: 'general_secretary' },
+    { id: 1, name: 'General Secretary', email: 'gs@codeden.com', password: 'gs@2026', role: 'general_secretary' },
     // Faculty
-    { id: 3, name: 'Faculty Coordinator', email: 'faculty@college.edu', password: 'password', role: 'faculty' },
+    { id: 2, name: 'Faculty Coordinator', email: 'faculty@codeden.com', password: 'faculty@2026', role: 'faculty' },
     // Club Leads
-    { id: 4, name: 'CSI Lead', email: 'csi@college.edu', password: 'password', role: 'club_lead', club: 'CSI' },
-    { id: 5, name: 'IEEE Lead', email: 'ieee@college.edu', password: 'password', role: 'club_lead', club: 'IEEE' },
-    { id: 6, name: 'CPF Lead', email: 'cpf@college.edu', password: 'password', role: 'club_lead', club: 'CPF' },
-    { id: 7, name: 'Automations Lead', email: 'automations@college.edu', password: 'password', role: 'club_lead', club: 'Automations' },
-    { id: 8, name: 'Placement Lead', email: 'placement@college.edu', password: 'password', role: 'club_lead', club: 'Placement' },
-    { id: 9, name: 'Media Lead', email: 'media@college.edu', password: 'password', role: 'club_lead', club: 'Media' },
+    { id: 3, name: 'CSI Lead', email: 'csi@codeden.com', password: 'csi@2026', role: 'club_lead', club: 'CSI' },
+    { id: 4, name: 'IEEE Lead', email: 'ieee@codeden.com', password: 'ieee@2026', role: 'club_lead', club: 'IEEE' },
+    { id: 5, name: 'CPF Lead', email: 'cpf@codeden.com', password: 'cpf@2026', role: 'club_lead', club: 'CPF' },
+    { id: 6, name: 'Automations Lead', email: 'automations@codeden.com', password: 'automations@2026', role: 'club_lead', club: 'Automations' },
+    { id: 7, name: 'Placement Lead', email: 'placement@codeden.com', password: 'placement@2026', role: 'club_lead', club: 'Placement' },
+    { id: 8, name: 'Media Lead', email: 'media@codeden.com', password: 'media@2026', role: 'club_lead', club: 'Media' },
 ];
+
+// Map backend roles to frontend expected format
+const mapRoleToFrontend = (backendRole) => {
+    const roleMap = {
+        'general_secretary': 'FACULTY',  // General Secretary has faculty-level access
+        'faculty': 'FACULTY',
+        'club_lead': 'CLUB_LEAD'
+    };
+    return roleMap[backendRole] || 'INDIVIDUAL';
+};
 
 const login = (req, res) => {
     const { email, password } = req.body;
@@ -20,8 +29,8 @@ const login = (req, res) => {
     if (user) {
         res.status(200).json({
             token: 'mock-jwt-token-' + user.id,
-            role: user.role,
-            user: { id: user.id, name: user.name, email: user.email }
+            role: mapRoleToFrontend(user.role),
+            user: { id: user.id, name: user.name, email: user.email, club: user.club }
         });
     } else {
         res.status(401).json({ message: 'Invalid credentials' });
